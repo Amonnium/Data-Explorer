@@ -1,7 +1,7 @@
 {
   "name": "@amonnium/data-explorer",
-  "version": "1.1.0",
-  "description": "A UI-independent, project-scoped JSON, XML, and CSV data explorer.",
+  "version": "1.1.1",
+  "description": "A project-scoped JSON and XML data explorer with experimental CSV support.",
   "main": "data-engine.js",
   "license": "MIT",
   "repository": {

@@ -10,7 +10,7 @@ const DEFAULT_IGNORED_FILES = new Set([
 ]);
 
 /**
- * UI-independent, project-scoped structured-data explorer.
+ * UI-independent, project-scoped JSON and XML data explorer, with experimental CSV support.
  *
  * Use dataRoots to opt in to the folders that contain searchable data. For
  * example, dataRoots: ['data', 'fixtures'] prevents application files from
