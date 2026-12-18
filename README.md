@@ -13,7 +13,7 @@ This package is a project dependency: it does not install anything globally on y
 To install it into a project that should use the engine, install it from **npm**, with this command:
 
 ```bash
-npm install --save-dev @amonnium/data-explorer
+npm install @amonnium/data-explorer
 ```
 
 ## Use the engine in any frontend or API
