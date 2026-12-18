@@ -5,6 +5,7 @@ const viewer = document.querySelector('#viewer');
 const content = document.querySelector('#content');
 const fileName = document.querySelector('#file-name');
 const matchInfo = document.querySelector('#match-info');
+let searchRequestId = 0;
 
 async function api(url) {
   const response = await fetch(url);
@@ -94,23 +95,26 @@ function renderResults(files, query) {
 }
 
 async function runSearch() {
+  const requestId = ++searchRequestId;
   const query = search.value.trim();
   viewer.classList.add('hidden');
   if (!query) {
     results.className = 'results empty';
-    results.innerHTML = '<div class="empty-icon">⌕</div><h1>Explore your data</h1><p>Search for a key, value, or text in this project\'s JSON and XML data files. CSV support is experimental.</p>';
+    results.innerHTML = '<div class="empty-icon">⌕</div><h1>Explore your data</h1><p>Search for a key, value, or text in this project\'s JSON, XML, and YAML data files. CSV support is experimental.</p>';
     return;
   }
   results.className = 'results';
   results.innerHTML = '<p class="result-summary">Searching…</p>';
   try {
-    renderResults(await api(`/api/search?q=${encodeURIComponent(query)}`), query);
+    const files = await api(`/api/search?q=${encodeURIComponent(query)}`);
+    if (requestId === searchRequestId) renderResults(files, query);
   } catch (error) {
-    results.innerHTML = `<p class="result-summary">${escapeHtml(error.message)}</p>`;
+    if (requestId === searchRequestId) results.innerHTML = `<p class="result-summary">${escapeHtml(error.message)}</p>`;
   }
 }
 
 document.querySelector('#refresh').onclick = loadTree;
+search.addEventListener('input', runSearch);
 search.addEventListener('keydown', event => { if (event.key === 'Enter') runSearch(); });
 document.querySelectorAll('.theme-button').forEach(button => {
   button.onclick = () => {

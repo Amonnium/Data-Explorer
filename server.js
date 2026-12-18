@@ -2,11 +2,12 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { URL } = require('url');
-const { createDataExplorer } = require('./data-engine');
+const { createDataExplorer, resolveProjectRoot } = require('./data-engine');
 
 const PORT = Number(process.env.PORT) || 3000;
-const ROOT = path.resolve(__dirname);
-const PUBLIC = path.join(ROOT, 'public');
+const PACKAGE_ROOT = path.resolve(__dirname);
+const ROOT = resolveProjectRoot(PACKAGE_ROOT);
+const PUBLIC = path.join(PACKAGE_ROOT, 'public');
 const explorer = createDataExplorer({ root: ROOT });
 
 function sendJson(response, body, status = 200) {

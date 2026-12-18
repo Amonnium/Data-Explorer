@@ -1,16 +1,35 @@
 const fs = require('fs/promises');
 const path = require('path');
 
-const DEFAULT_IGNORED_DIRECTORIES = ['node_modules', '.git', 'public'];
+const DEFAULT_IGNORED_DIRECTORIES = ['node_modules', '.git', '.github', 'public'];
 const DEFAULT_IGNORED_FILES = new Set([
-  'package.json', 'package-lock.json', 'npm-shrinkwrap.json', 'yarn.lock', 'pnpm-lock.yaml',
+  'package.json', 'package-lock.json', 'npm-shrinkwrap.json', 'yarn.lock', 'pnpm-lock.yaml', 'pnpm-lock.yml',
   'tsconfig.json', 'jsconfig.json', 'deno.json', 'deno.jsonc', 'biome.json',
   '.eslintrc.json', '.prettierrc', '.prettierrc.json', 'composer.json', 'composer.lock',
+  '.eslintrc.yml', '.eslintrc.yaml', '.prettierrc.yml', '.prettierrc.yaml',
+  'docker-compose.yml', 'docker-compose.yaml', 'compose.yml', 'compose.yaml',
+  'action.yml', 'action.yaml',
+  'dependabot.yml', 'dependabot.yaml', 'workflow.yml', 'workflow.yaml',
   'pom.xml', 'settings.xml', 'web.config', 'app.config'
 ]);
 
 /**
- * UI-independent, project-scoped JSON and XML data explorer, with experimental CSV support.
+ * Resolve an installation path to the containing project when this package is
+ * inside node_modules. Standalone checkouts keep using their installed path.
+ */
+function resolveProjectRoot(installedPath) {
+  const resolved = path.resolve(installedPath);
+  const match = /(?:^|[\\/])node_modules(?:[\\/]|$)/i.exec(resolved);
+  if (!match) return resolved;
+
+  const prefix = resolved.slice(0, match.index);
+  if (!prefix) return path.parse(resolved).root;
+  if (/^[A-Za-z]:$/.test(prefix)) return `${prefix}${path.sep}`;
+  return path.resolve(prefix);
+}
+
+/**
+ * UI-independent, project-scoped JSON, XML, and YAML data explorer, with experimental CSV support.
  *
  * Use dataRoots to opt in to the folders that contain searchable data. For
  * example, dataRoots: ['data', 'fixtures'] prevents application files from
@@ -20,10 +39,13 @@ const DEFAULT_IGNORED_FILES = new Set([
 function createDataExplorer({
   root = process.cwd(),
   dataRoots = ['.'],
-  extensions = ['.json', '.xml', '.csv'],
+  extensions = ['.json', '.xml', '.yaml', '.yml', '.csv'],
   ignored = []
 } = {}) {
-  const projectRoot = path.resolve(root);
+  const installedProjectRoot = resolveProjectRoot(__dirname);
+  const projectRoot = installedProjectRoot !== path.resolve(__dirname)
+    ? installedProjectRoot
+    : path.resolve(root);
   const allowedExtensions = new Set(extensions.map(extension => extension.toLowerCase()));
   const ignoredNames = new Set([...DEFAULT_IGNORED_DIRECTORIES, ...ignored]);
   const searchRoots = dataRoots.map(relativePath => resolvePath(relativePath));
@@ -111,4 +133,4 @@ function createDataExplorer({
   return { listFiles, readFile, search, resolvePath, isDataFile };
 }
 
-module.exports = { createDataExplorer };
+module.exports = { createDataExplorer, resolveProjectRoot };

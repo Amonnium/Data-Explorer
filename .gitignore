@@ -1,4 +1,6 @@
 data.json
 data.xml
+data.yaml
+data.yml
 data.csv
 .gitignore
