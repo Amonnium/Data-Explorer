@@ -1,5 +1,7 @@
 # Data Explorer
 
+![Data Explorer logo](assets/logo.png)
+
 A small, local browser UI and a UI-independent Node.js engine for safely exploring and searching structured JSON, XML, and YAML data in a project.
 
 > **CSV support is experimental.** CSV support is not as reliable or complete as JSON, XML, and YAML support, so it is not recommended for important or production workflows yet.
