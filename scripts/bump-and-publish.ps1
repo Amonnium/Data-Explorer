@@ -97,7 +97,7 @@ if ($LASTEXITCODE -ne 0) {
     Fail "Invalid Git tag name '$tagName'."
 }
 
-$existingTag = (& git rev-parse --verify --quiet "refs/tags/$tagName")
+& git rev-parse --verify --quiet "refs/tags/$tagName"
 if ($LASTEXITCODE -eq 0) {
     Fail "Tag '$tagName' already exists."
 }
